@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Works — Yada Krishna</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/site.css"></head><body><main class="page"><div id="list"></div></main><script src="js/content.js"></script><script src="js/projects.js"></script><script src="js/common.js"></script><script>$("#list").innerHTML=S.works.map((w,i)=>`<article class="stack" style="top:calc(130*var(--u))"><div><h3>${w.title}</h3><p>${w.text}</p><a class="btn" href="client.html?p=${w.id}">${S.text.viewMore}</a></div><div><em>${w.type}</em></div>${img(w.image,w.title)}</article>`).join("")</script><script>// next card grows to full size; the one under it fades away
+const cards=$$(".stack");
+function stackFx(){const p=cards.map((c,i)=>{if(!i)return 1;const gap=c.getBoundingClientRect().top-parseFloat(getComputedStyle(c).top);return 1-Math.min(1,Math.max(0,gap/c.offsetHeight))});
+ cards.forEach((c,i)=>{c.style.transform=`scale(${.9+.1*p[i]})`;c.style.opacity=1;c.style.visibility=(p[i+1]||0)>.98?"hidden":""})}
+addEventListener("scroll",stackFx,{passive:true});addEventListener("resize",stackFx);addEventListener("load",stackFx);stackFx();</script><script>function fitCards(){const L=$("#list"),set=(e,k,v)=>e.style.setProperty(k,v,"important");
+ L.style.paddingBottom="";cards.forEach(c=>{["height","top","margin-top"].forEach(k=>c.style.removeProperty(k));
+  c.querySelectorAll("img,p,.btn").forEach(e=>["max-height","margin-top","-webkit-line-clamp","display"].forEach(k=>e.style.removeProperty(k)))});
+ if(!cards.length)return;
+ if(innerWidth>1100){const start=L.getBoundingClientRect().top+scrollY+parseFloat(getComputedStyle(cards[0]).marginTop);cards.forEach(c=>c.style.top=start+"px");stackFx();return}
+ // tablet and phone: each card ends above the bottom blur, so the type box stays clear
+ const listTop=L.getBoundingClientRect().top+scrollY,vh=innerHeight,top=Math.round(listTop),blur=$("#blur").offsetHeight,h=Math.max(360,vh-top-blur-6);
+ cards.forEach(c=>{const img=c.querySelector("img"),p=c.querySelector("p"),btn=c.querySelector(".btn");
+  set(c,"height","auto");set(c,"max-height","none");
+  const over=()=>c.offsetHeight-h;
+  if(over()>0)set(btn,"margin-top",Math.max(28,parseFloat(getComputedStyle(btn).marginTop)-over())+"px");
+  if(over()>0)set(img,"max-height",Math.max(110,img.offsetHeight-over())+"px");
+  for(let n=2;n>0&&over()>0;n--)set(p,"-webkit-line-clamp",n);
+  if(over()>0)set(btn,"margin-top","6px");
+  if(over()>0)set(img,"max-height",Math.max(70,img.offsetHeight-over())+"px")});
+ cards.forEach((c,i)=>{set(c,"height",h+"px");set(c,"top",top+"px");set(c,"margin-top",i?Math.max(40,vh-top-h+8)+"px":"0px")});
+ L.style.paddingBottom=Math.max(0,vh-top-h-$("footer").offsetHeight-parseFloat(getComputedStyle($("main")).paddingBottom))+"px";stackFx()}
+addEventListener("load",fitCards);addEventListener("resize",fitCards);fitCards();</script></body></html>

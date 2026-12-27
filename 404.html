@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;font-family:Inter,sans-serif;color:#003851;background:linear-gradient(#d4efff,#e8f6ff)}h1{font-size:24vw;margin:0;color:#ade0ff}img,video{max-width:90vw;max-height:55vh}a{color:#3284b6}</style>
+<body><script>const seg=location.pathname.split("/").filter(Boolean),base=location.protocol==="file:"?"":location.hostname.endsWith(".github.io")&&seg.length>1?"/"+seg[0]+"/":"/";
+if(base)document.write('<base href="'+base+'">');document.write('<script src="js/content.js"><\/script>')</script>
+<script>typeof SITE=="undefined"&&document.write('<base href="/"><script src="/js/content.js"><\/script>')</script><script>
+const N=Object.assign({on:true,media:"",title:"404",message:"This page doesn’t exist.",button:"Back to Home"},typeof SITE=="undefined"?{}:SITE.notFound);
+if(!N.on)location.replace("index.html");else document.body.innerHTML=(!N.media?`<h1>${N.title}</h1>`:/\.(mp4|webm|mov)(\?|$)/i.test(N.media)?`<video src="${N.media}" autoplay muted loop playsinline></video>`:`<img src="${N.media}" alt="${N.title}">`)+`<p>${N.message}</p><a href="index.html">${N.button}</a>`;
+
+if(N.background)document.body.style.background=N.background;
+const v=document.querySelector("video");if(v){v.muted=true;v.play().catch(()=>{v.controls=true});v.onerror=()=>console.warn("404 video not found or not supported:",N.media)}
+</script>

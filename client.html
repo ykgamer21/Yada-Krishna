@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project — Yada Krishna</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/site.css"></head><body><main class="page"><div id="c"></div></main><script src="js/content.js"></script><script src="js/projects.js"></script><script src="js/common.js"></script><script>const P=S.works.find(w=>w.id===new URLSearchParams(location.search).get("p"));
+if(!P)location.replace("404.html");else{
+const tile=([r,src])=>{const [a,b]=r.split(":"),n=a/b,st=`class="${n>1.2?"wide":""}" style="--r:${n};flex:${n} 1 0;aspect-ratio:${a}/${b}"`;return /\.(mp4|webm|mov)(\?|$)/i.test(src)?`<video ${st} src="${src}" muted loop playsinline controls preload="metadata"></video>`:`<img ${st} src="${src}" alt="" loading="lazy">`};
+$("#c").innerHTML=`<a class="intro" href="works.html">← ${S.text.back}</a><h3 class="t">${P.title}</h3><p class="intro">${P.about}</p><div class="tag">${P.tags.join(" &nbsp; • &nbsp; ")}</div><div class="tag"><b>${S.text.role}</b><br>${P.role}</div><h2 style="margin:calc(80*var(--u)) 0 calc(50*var(--u))">${S.text.gallery}</h2>`+P.rows.map(row=>{const sum=row.reduce((s,[r])=>s+r.split(":")[0]/r.split(":")[1],0);return `<div class="media" style="max-width:${sum<1.2?sum*(row.length>1?80:sum<.7?92:68)+"vh":"100%"}">${row.map(tile).join("")}</div>`}).join("");
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{threshold:.4});$$("video").forEach(v=>io.observe(v))}</script><script>
+// CLIENT PAGE, TABLET ONLY (601-1100px): keeps each row's items a readable size.
+// Each row is arranged on its own, so items never move into another row.
+(function(){
+const MIN=180, ratio=el=>parseFloat(el.style.getPropertyValue("--r"))||1;
+const chunk=a=>{if(a.length<4)return[a];if(a.length===4)return[a.slice(0,2),a.slice(2)];
+ const out=[];let i=0;while(a.length-i>4||a.length-i===3){out.push(a.slice(i,i+3));i+=3}
+ while(i<a.length){out.push(a.slice(i,i+2));i+=2}return out};
+function arrange(){
+ $$(".media").forEach(row=>{
+  const items=[...row.children];
+  [row,...items].forEach(el=>{if(el.dataset.css===undefined)el.dataset.css=el.getAttribute("style")||"";else el.setAttribute("style",el.dataset.css)});
+  if(innerWidth<=600||innerWidth>1100||items.length<2)return;
+  const W=row.parentElement.clientWidth-1,g=parseFloat(getComputedStyle(row).columnGap)||0;
+  const height=line=>(W-g*(line.length-1))/line.reduce((s,el)=>s+ratio(el),0);
+  const small=line=>{const h=height(line);return line.some(el=>Math.min(h,h*ratio(el))<MIN)};
+  // a wide item gets its own line when its neighbours would be too small
+  const split=line=>{if(line.length<2||!small(line))return[line];
+   const wide=line.find(el=>ratio(el)>1.2);if(!wide)return[line];
+   return[[wide],...split(line.filter(el=>el!==wide))]};
+  // two of 1:1 / 3:4 / 4:5 with one 16:9 or 9:16: the odd one gets its own line
+  const mid=el=>ratio(el)>=.7&&ratio(el)<=1.05, odd=items.filter(el=>!mid(el));
+  const mixed=items.length===3&&odd.length===1&&(ratio(odd[0])>1.5||ratio(odd[0])<.65);
+  const lines=mixed?(items[0]===odd[0]?[odd,items.slice(1)]:[items.filter(mid),odd]):chunk(items).flatMap(split);
+  if(lines.length===1)return;
+  row.style.setProperty("flex-wrap","wrap","important");row.style.setProperty("max-width","100%","important");
+  let order=0;
+  lines.forEach(line=>{
+   let h=height(line);
+   if(line.length===1&&ratio(line[0])<=1.2)h=Math.min(W*.6/ratio(line[0]),innerHeight*.75);
+   const widths=line.map(el=>Math.floor(h*ratio(el)));
+   const spare=Math.max(0,Math.floor((W-widths.reduce((a,b)=>a+b,0)-g*(line.length-1))/2));
+   line.forEach((el,i)=>{el.style.order=order++;
+    el.style.setProperty("flex",`0 0 ${widths[i]}px`,"important");el.style.setProperty("width",widths[i]+"px","important");
+    if(i===0)el.style.marginLeft=spare+"px";if(i===line.length-1)el.style.marginRight=spare+"px"});
+  });
+ });
+}
+arrange();addEventListener("resize",arrange);
+})();
+</script></body></html>
