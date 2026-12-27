@@ -32,7 +32,7 @@ const SITE = {
     viewMore:"View more", works:"Works", back:"Back to works", role:"My Role", gallery:"Selected Works" },
 
   // ----- ALL PAGES: logo in the top bar.
-  logo: "assets/Website Logo/YK logo.png",
+  logo: "assets/Website Logo/YKlogo.png",
 
   // ----- ALL PAGES: top bar links, as ["Name","page"].
   nav: [["Home","index.html"],["Works","works.html"],["About","about.html"],],
